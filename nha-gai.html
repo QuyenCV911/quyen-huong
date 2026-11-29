@@ -146,6 +146,22 @@ body.locked { overflow: hidden; height: 100vh; }
 .copy { appearance: none; border: 0; cursor: pointer; font-family: var(--sans); font-size: 12px; padding: 8px 16px; border-radius: 999px; background: rgba(125,29,42,.1); color: var(--wine); }
 .copy:hover { background: rgba(125,29,42,.18); }
 
+/* Guestbook */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gb-form { display: grid; gap: 10px; max-width: 400px; margin: 0 auto 30px; }
+.gb-form input, .gb-form textarea { font-family: var(--sans); font-size: 15px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; background: #fffdf9; color: var(--ink); width: 100%; }
+.gb-form textarea { min-height: 96px; resize: vertical; }
+.gb-form input:focus-visible, .gb-form textarea:focus-visible { outline: 2px solid var(--wine); outline-offset: 1px; }
+.gb-form .btn { justify-self: center; margin-top: 4px; }
+.gb-form .btn[disabled] { opacity: .6; cursor: wait; }
+.gb-status { margin: 0; min-height: 1.4em; font-family: var(--sans); font-size: 13px; color: var(--ink-soft); }
+.wishes { max-width: 400px; margin: 0 auto; max-height: 380px; overflow-y: auto; text-align: left; border-top: 1px solid var(--line); }
+.wish { padding: 14px 4px; border-bottom: 1px solid var(--line); }
+.wish .who { font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--wine); }
+.wish time { font-family: var(--sans); font-size: 11px; color: var(--ink-soft); margin-left: 8px; }
+.wish p { margin: 4px 0 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+.wishes .empty { text-align: center; color: var(--ink-soft); font-style: italic; padding: 18px 0; margin: 0; }
+
 /* Gift envelope (closed until tapped) */
 .envelope-btn { appearance: none; border: 0; background: none; cursor: pointer; display: grid; justify-items: center; gap: 14px; margin: 0 auto; padding: 6px; }
 .envelope-btn:focus-visible { outline: 2px solid var(--wine); outline-offset: 6px; }
@@ -341,7 +357,21 @@ footer { padding-block: 22px; text-align: center; font-family: var(--sans); font
     </div>
   </section>
 
-  <section class="sec rv">
+  <section class="sec rv" id="gbSec" data-gb="" data-side="nhà gái">
+    <div class="eyebrow">Sổ lưu bút</div>
+    <div class="title">Gửi <i>lời chúc</i></div>
+    <form class="gb-form" id="gbForm" novalidate>
+      <label class="sr" for="gbName">Tên của bạn</label>
+      <input id="gbName" name="name" maxlength="60" placeholder="Tên của bạn" autocomplete="name" required>
+      <label class="sr" for="gbMsg">Lời chúc</label>
+      <textarea id="gbMsg" name="msg" maxlength="500" placeholder="Lời chúc gửi đến cô dâu chú rể…" required></textarea>
+      <button class="btn" id="gbSend" type="submit">Gửi lời chúc</button>
+      <p class="gb-status" id="gbStatus" aria-live="polite"></p>
+    </form>
+    <div class="wishes" id="gbList" aria-label="Lời chúc của mọi người"></div>
+  </section>
+
+  <section class="sec alt rv">
     <div class="eyebrow">Gửi lời chúc phúc</div>
     <div class="title">Hộp <i>mừng cưới</i></div>
     <button class="envelope-btn" id="giftOpen" type="button" aria-haspopup="dialog">
@@ -349,7 +379,7 @@ footer { padding-block: 22px; text-align: center; font-family: var(--sans); font
         <span class="env-flap"></span>
         <span class="env-seal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.4-9.3-9C1.2 8.8 3.1 5 6.6 5c2.2 0 3.7 1.2 5.4 3.2C13.7 6.2 15.2 5 17.4 5c3.5 0 5.4 3.8 3.9 7-2.3 4.6-9.3 9-9.3 9z"/></svg></span>
       </span>
-      <span class="env-label">Nhấn để mở</span>
+      <span class="env-label">Nhấn để mở QR</span>
     </button>
   </section>
 
@@ -424,7 +454,8 @@ footer { padding-block: 22px; text-align: center; font-family: var(--sans); font
       if (!on) return;
       var dt = last ? (now - last) / 1000 : 0; last = now;
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) { on = false; return; }
-      if (now > idleUntil && document.getElementById('lb').hidden && document.getElementById('giftModal').hidden && !document.hidden) {
+      var typing = /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '');
+      if (now > idleUntil && !typing && document.getElementById('lb').hidden && document.getElementById('giftModal').hidden && !document.hidden) {
         acc += speed * Math.min(dt, 0.1);
         if (acc >= 1) { var px = Math.floor(acc); acc -= px; window.scrollBy(0, px); }
       }
@@ -546,6 +577,46 @@ footer { padding-block: 22px; text-align: center; font-family: var(--sans); font
     if (document.hidden && musicBtn.classList.contains('on')) { music.pause(); musicBtn.dataset.resume = '1'; }
     else if (!document.hidden && musicBtn.dataset.resume) { delete musicBtn.dataset.resume; music.play(); }
   });
+
+  // Guestbook: wishes stored in the couple's Google Sheet through an Apps Script web app
+  (function () {
+    var sec = document.getElementById('gbSec'), url = sec.dataset.gb, side = sec.dataset.side;
+    if (!url) { sec.hidden = true; return; }
+    var list = document.getElementById('gbList'), form = document.getElementById('gbForm'), status = document.getElementById('gbStatus'), send = document.getElementById('gbSend');
+    function fmt(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); }
+    function item(w, top) {
+      var el = document.createElement('div'); el.className = 'wish';
+      var who = document.createElement('span'); who.className = 'who'; who.textContent = w.name;
+      var tm = document.createElement('time'); tm.textContent = fmt(w.t);
+      var p = document.createElement('p'); p.textContent = w.msg;
+      el.appendChild(who); el.appendChild(tm); el.appendChild(p);
+      var empty = list.querySelector('.empty'); if (empty) empty.remove();
+      top ? list.insertBefore(el, list.firstChild) : list.appendChild(el);
+    }
+    function load() {
+      list.innerHTML = '<p class="empty">Đang tải lời chúc…</p>';
+      fetch(url + '?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (rows) {
+        list.innerHTML = rows.length ? '' : '<p class="empty">Hãy là người đầu tiên gửi lời chúc!</p>';
+        rows.forEach(function (w) { item(w, false); });
+      }).catch(function () { list.innerHTML = '<p class="empty">Chưa tải được lời chúc. Bạn thử tải lại trang nhé.</p>'; });
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = form.name.value.trim(), msg = form.msg.value.trim();
+      if (!name || !msg) { status.textContent = 'Bạn nhập tên và lời chúc giúp nhé.'; return; }
+      send.disabled = true; status.textContent = 'Đang gửi…';
+      fetch(url, { method: 'POST', body: JSON.stringify({ name: name, msg: msg, side: side }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res.ok) throw 0;
+          item({ name: name, msg: msg, t: Date.now() }, true);
+          form.reset(); status.textContent = 'Đã gửi lời chúc. Cảm ơn bạn!';
+        })
+        .catch(function () { status.textContent = 'Gửi chưa được, bạn thử lại sau ít phút nhé.'; })
+        .then(function () { send.disabled = false; });
+    });
+    load();
+  })();
 
   // Gift envelope modal
   var giftModal = document.getElementById('giftModal'), giftOpen = document.getElementById('giftOpen');
