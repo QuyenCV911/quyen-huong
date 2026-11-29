@@ -514,10 +514,14 @@ footer .credit a { color: inherit; }
   // Background music: the couple's song (nhac.mp3); falls back to the synthesized Canon if the file can't play
   var music = (function () {
     var START = 20; // skip the intro: start (and loop back) at 0:20 where the singing begins
-    var a = new Audio('nhac.mp3'), playing = false, failed = false, fade = null, started = false;
+    // Phones (iOS Safari especially) don't preload audio and ignore a seek made before playback starts,
+    // so the start point is also given as a media fragment (#t=) and re-applied once the track is really playing.
+    var a = new Audio('nhac.mp3#t=' + START), playing = false, failed = false, fade = null, started = false, atStart = false;
     a.preload = 'auto';
     function toStart() { try { a.currentTime = START; } catch (e) {} }
-    a.addEventListener('loadedmetadata', function () { if (!started) toStart(); });
+    function ensureStart() { if (!atStart && a.currentTime < START - 0.5) toStart(); }
+    ['loadedmetadata', 'canplay', 'playing'].forEach(function (ev) { a.addEventListener(ev, ensureStart); });
+    a.addEventListener('timeupdate', function () { if (!atStart && a.currentTime >= START - 0.5) atStart = true; else ensureStart(); });
     a.addEventListener('ended', function () { toStart(); a.play(); });
     function setUi() {
       musicBtn.classList.toggle('on', playing);
