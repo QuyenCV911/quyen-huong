@@ -513,8 +513,12 @@ footer .credit a { color: inherit; }
 
   // Background music: the couple's song (nhac.mp3); falls back to the synthesized Canon if the file can't play
   var music = (function () {
-    var a = new Audio('nhac.mp3'), playing = false, failed = false, fade = null;
-    a.loop = true; a.preload = 'auto';
+    var START = 15; // the recording is silent for its first 15 s: start (and loop back) at the singing
+    var a = new Audio('nhac.mp3'), playing = false, failed = false, fade = null, started = false;
+    a.preload = 'auto';
+    function toStart() { try { a.currentTime = START; } catch (e) {} }
+    a.addEventListener('loadedmetadata', function () { if (!started) toStart(); });
+    a.addEventListener('ended', function () { toStart(); a.play(); });
     function setUi() {
       musicBtn.classList.toggle('on', playing);
       musicBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
@@ -526,6 +530,7 @@ footer .credit a { color: inherit; }
       play: function () {
         if (failed) { canon.play(); playing = true; setUi(); return; }
         clearInterval(fade); a.volume = 0;
+        if (!started) { started = true; if (a.currentTime < START) toStart(); }
         var p = a.play();
         playing = true; setUi();
         fade = setInterval(function () { a.volume = Math.min(1, a.volume + 0.05); if (a.volume >= 1) clearInterval(fade); }, 100);
