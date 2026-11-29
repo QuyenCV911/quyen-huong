@@ -513,7 +513,7 @@ footer .credit a { color: inherit; }
 
   // Background music: the couple's song (nhac.mp3); falls back to the synthesized Canon if the file can't play
   var music = (function () {
-    var START = 15; // the recording is silent for its first 15 s: start (and loop back) at the singing
+    var START = 30; // skip the intro: start (and loop back) at 0:30 where the singing begins
     var a = new Audio('nhac.mp3'), playing = false, failed = false, fade = null, started = false;
     a.preload = 'auto';
     function toStart() { try { a.currentTime = START; } catch (e) {} }
