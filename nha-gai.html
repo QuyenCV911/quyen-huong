@@ -215,7 +215,11 @@ body.locked { overflow: hidden; height: 100vh; }
 @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.97); } }
 
 /* Closing */
-.closing { padding-bottom: 46px; }
+.closing { position: relative; padding: 0; margin-top: 10px; }
+.closing img { display: block; width: 100%; aspect-ratio: 2/3; object-fit: cover; object-position: 50% 30%; }
+.closing .over { position: absolute; inset: auto 0 0 0; padding: 140px 28px 44px; text-align: center; background: linear-gradient(180deg, rgba(243,237,226,0), var(--paper) 58%); }
+.card .addr { margin: 6px auto 0; max-width: 32ch; font-size: 15px; color: var(--cream-soft); }
+.card .welcome { margin: 22px 0 0; font-family: var(--display); font-style: italic; font-size: 19px; color: var(--cream); }
 .closing .thanks { font-family: var(--script); font-size: clamp(48px, 12vw, 60px); color: var(--wine); line-height: 1; margin: 22px 0 8px; }
 .closing p { margin: 0 auto; max-width: 32ch; font-family: var(--display); font-style: italic; font-size: 19px; }
 footer { padding-block: 18px; text-align: center; font-size: 11px; letter-spacing: .3em; color: var(--cream); background: var(--wine); }
@@ -328,12 +332,23 @@ footer .credit a { color: inherit; }
       <div class="couple">
         <div class="who">Cô dâu</div><div class="n">Thu Hương</div><div class="amp">&amp;</div><div class="who">Chú rể</div><div class="n">Chu Quyền</div>
       </div>
-      <div class="ceremony">Tiệc mừng được tổ chức tại<b>Tư gia</b></div>
+    </div>
+  </section>
+
+  <section class="block rv">
+    <div class="card">
+      <img class="sprig l" src="bo-hoa.png" alt="" aria-hidden="true">
+      <h2 class="h">Tiệc mừng được tổ chức</h2>
       <div class="when-row"><span>Vào lúc 17 GIỜ 00</span><span>Thứ bảy</span></div>
       <div class="datebig"><div class="dd">05</div><div class="vl"></div><div class="mm">Tháng 12<b>2026</b></div></div>
       <div class="lunar">(Tức ngày 27 tháng 10 năm Bính Ngọ)</div>
+      <div class="ceremony">Tại<b>Tư gia</b></div>
+      <p class="addr">Số 8, xóm Đa, thôn Văn Khê, xã Tam Hưng, TP. Hà Nội</p>
+      <p class="welcome">Rất hân hạnh được đón tiếp!</p>
     </div>
   </section>
+
+  <img class="wide rv" src="ap2.jpg" alt="Chu Quyền và Thu Hương nắm tay nhau" loading="lazy">
 
   <section class="block rv">
     <h2 class="h">Album ảnh</h2>
@@ -362,12 +377,7 @@ footer .credit a { color: inherit; }
 
   <section class="block rv">
     <div class="card">
-      <h2 class="h">Thông tin tiệc cưới</h2>
-      <div class="ceremony" style="margin-top:0">Tiệc cưới sẽ diễn ra vào lúc:</div>
-      <div class="when-row"><span>17 GIỜ 00</span><span>Thứ bảy</span></div>
-      <div class="datebig"><div class="dd">05</div><div class="vl"></div><div class="mm">Tháng 12<b>2026</b></div></div>
-      <div class="lunar">(Tức ngày 27 tháng 10 năm Bính Ngọ)</div>
-      
+      <h2 class="h">Đến ngày chung đôi</h2>
       <div class="count">
         <div><b id="cd-d">--</b><small>Ngày</small></div>
         <div><b id="cd-h">--</b><small>Giờ</small></div>
@@ -388,13 +398,6 @@ footer .credit a { color: inherit; }
   </section>
 
   <section class="block rv">
-    <h2 class="h">Tiệc cưới sẽ tổ chức tại</h2>
-    <svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
-    <p class="venue"><b>Tư gia</b>Số 8, xóm Đa, thôn Văn Khê, xã Tam Hưng, TP. Hà Nội</p>
-    <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/place/C%E1%BB%95ng+Sanh+L%C3%A0ng+V%C4%83n+Kh%C3%AA/@20.8670983,105.787413,17z/data=!3m1!4b1!4m6!3m5!1s0x3135b3006a99c83b:0x2c8035c03d98ebdd!8m2!3d20.8670933!4d105.7899879!16s%2Fg%2F11xl5ztmnj?hl=vi">Chỉ đường</a>
-  </section>
-
-  <section class="block rv">
     <div class="card">
       <img class="sprig r" src="bo-hoa.png" alt="" aria-hidden="true">
       <h2 class="h">Lịch trình ngày cưới</h2>
@@ -405,7 +408,12 @@ footer .credit a { color: inherit; }
     </div>
   </section>
 
-  <img class="wide rv" src="ap2.jpg" alt="Chu Quyền và Thu Hương nắm tay nhau" loading="lazy">
+  <section class="block rv">
+    <h2 class="h">Tiệc cưới sẽ tổ chức tại</h2>
+    <svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+    <p class="venue"><b>Tư gia</b>Số 8, xóm Đa, thôn Văn Khê, xã Tam Hưng, TP. Hà Nội</p>
+    <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/place/C%E1%BB%95ng+Sanh+L%C3%A0ng+V%C4%83n+Kh%C3%AA/@20.8670983,105.787413,17z/data=!3m1!4b1!4m6!3m5!1s0x3135b3006a99c83b:0x2c8035c03d98ebdd!8m2!3d20.8670933!4d105.7899879!16s%2Fg%2F11xl5ztmnj?hl=vi">Chỉ đường</a>
+  </section>
 
   <section class="block rv" id="gbSec" data-gb="https://script.google.com/macros/s/AKfycbw3ETLiHJaI4PLrPeF_fjM4ITke88___pH7JzE8f5IY2KWPalDIN7GjXIDC6FO_cnHZ/exec" data-side="nhà gái">
     <div class="card">
@@ -433,9 +441,12 @@ footer .credit a { color: inherit; }
     </button>
   </section>
 
-  <section class="block closing">
-    <div class="thanks">Thank you</div>
-    <p>Sự hiện diện của Quý khách là niềm vinh hạnh cho gia đình chúng tôi!</p>
+  <section class="closing">
+    <img src="g5.jpg" alt="" loading="lazy">
+    <div class="over">
+      <div class="thanks">Thank you</div>
+      <p>Sự hiện diện của Quý khách là niềm vinh hạnh cho gia đình chúng tôi!</p>
+    </div>
   </section>
   <footer>HƯƠNG &amp; QUYỀN · 05.12.2026<small class="credit">Hình hoa: <a href="https://www.vecteezy.com/free-png/burgundy-floral" target="_blank" rel="noopener">Burgundy Floral PNGs by Vecteezy</a></small></footer>
 </main>
